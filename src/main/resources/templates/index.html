@@ -1,0 +1,75 @@
+ <!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bug Tracker System</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+</head>
+<body>
+<div class="page-bg"></div>
+
+<main class="container">
+    <header class="header">
+        <h1>Bug Tracker System</h1>
+        <p>Create, track, and resolve bugs with a simple workflow.</p>
+    </header>
+
+    <section class="card error-card" th:if="${error}">
+        <p th:text="${error}"></p>
+    </section>
+
+    <section class="card">
+        <h2>Add Bug</h2>
+        <form action="/create-bug" method="POST" class="bug-form">
+            <label for="title">Title</label>
+            <input id="title" name="title" type="text" placeholder="Enter bug title" required />
+
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Describe the issue" rows="4" required></textarea>
+
+            <input type="hidden" name="statusFilter" th:value="${statusFilter}" />
+            <button type="submit">Create Bug</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="list-header">
+            <h2>Bug List</h2>
+            <form method="GET" style="display: inline;">
+                <select name="statusFilter" onchange="this.form.submit();">
+                    <option value="ALL" th:selected="${statusFilter == 'ALL'}">All Statuses</option>
+                    <option value="OPEN" th:selected="${statusFilter == 'OPEN'}">OPEN</option>
+                    <option value="IN_PROGRESS" th:selected="${statusFilter == 'IN_PROGRESS'}">IN_PROGRESS</option>
+                    <option value="CLOSED" th:selected="${statusFilter == 'CLOSED'}">CLOSED</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="bug-list">
+            <div th:if="${bugs.isEmpty()}" style="color: #6a728f;">
+                <p>No bugs found.</p>
+            </div>
+
+            <article class="bug-item" th:each="bug : ${bugs}">
+                <h3 th:text="${bug.title}"></h3>
+                <p th:text="${bug.description}"></p>
+
+                <p class="status" th:classappend="'status-' + ${#strings.toLowerCase(bug.status.name())}" th:text="'Status: ' + ${bug.status.name()}"></p>
+
+                <div class="actions">
+                    <form method="POST" action="/update-status" style="display: inline;">
+                        <input type="hidden" name="id" th:value="${bug.id}" />
+                        <input type="hidden" name="statusFilter" th:value="${statusFilter}" />
+
+                        <button th:if="${bug.status.name() == 'OPEN'}" type="submit" name="newStatus" value="IN_PROGRESS" class="btn-start">Start</button>
+                        <button th:if="${bug.status.name() == 'IN_PROGRESS'}" type="submit" name="newStatus" value="CLOSED" class="btn-close">Close</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>
